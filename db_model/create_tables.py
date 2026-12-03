@@ -55,13 +55,13 @@ from typing import List, Optional, Tuple
 import pyarrow as pa
 
 # ==============================================================================
-# Schema 定义（内联自 master，请勿在此修改语义；如需变更请改 master 后同步）
+# Schema 定义
 # ==============================================================================
 
 # 大 JSON payload 列统一使用 large_string（64-bit offset，无 2GiB 单列上限）
 JSON_STRING_TYPE = pa.large_string()
 
-# landing / serving 共用同一份字段定义（SERVING_SCHEMA = LANDING_SCHEMA）
+# SERVING_SCHEMA = LANDING_SCHEMA
 _BASE_FIELDS = [
     # --- 基础标识 ---
     pa.field('dataset_type', pa.string(), nullable=False),
