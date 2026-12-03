@@ -25,15 +25,14 @@
      前缀索引随写入自动维护，无此概念。
   3. upsert match keys：dldb upsert 按 match keys 合并（后写覆盖先写），
      insert_missing=False 时只更新已存在行、未提供列不变、不插入新行。
-     Doris 侧对应 Unique Key MoW（部分列更新注意不存在 key 的行为差异：
+     Doris 侧对应 Unique Key（部分列更新注意不存在 key 的行为差异：
      Doris 默认对不存在 key 插入新行，与我们 insert_missing=False 的
      "丢弃不插入"语义不同，需要单独确认）。
   4. large_string 列均为不透明 JSON 字符串（SDK 不做结构化校验），Doris 侧
      可映射为 STRING 或 JSON 类型；其中 messages/response 等可达 MB 级。
 
 == 逐表 Doris 建表映射建议 ==
-  upsert_keys 即 Doris UNIQUE KEY 列；Doris 中 UNIQUE KEY 列同时是排序键
-  （前缀索引按最左前缀生效，列顺序即下方声明顺序），分桶由 Doris 自动路由。
+  upsert_keys 即 UNIQUE KEY 列，分桶由 Doris 自动路由。
 
   wt_landing
     UNIQUE KEY(job_id, id)
