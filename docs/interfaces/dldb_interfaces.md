@@ -165,12 +165,3 @@ Lance/dldb 的存储结构与 Doris 类似，但有个关键差异：**没有自
 另外还有一个 **cleanup-only 模式**，在数据持续写入期间也可以安全运行，只清版本不做 compact。
 
 配套健康监控：按 bucket 监控 fragment 数 / version 数 / 未索引行比例，超过阈值（如 fragment > 200、version > 3000）触发对该 bucket 的维护。
-
-### 6.2 需要 Doris 供应商回答的问题
-
-1. 在我们的写入模式（多 worker 高频批量 upsert + 按条件 update，单批百行级）下，Doris 的 cumulative compaction 能否自动跟上？会不会出现版本堆积导致写入被拒（-235 too many versions）？需要调哪些参数还是开箱即用？
-2. 旧 rowset / 过期版本的回收是否全自动？有没有需要我们定时触发的维护动作？
-3. 我们现在的健康监控指标是 bucket 的 fragment 数 / version 数 / 未索引行比例，Doris 里对应的监控指标是什么（rowset 数、compaction score？），告警阈值建议怎么设？
-4. 我们的查询主要是按 job_id / id / session_id 的等值过滤 + 按 id 或 created_at 排序翻页，Doris Unique Key 模型下这些查询走什么索引（主键/前缀索引）？还需要手动建 BloomFilter 或倒排索引吗？
-
-**结论预期**：如果 Doris 的 compaction 和版本回收全自动且扛得住我们的写入速率，这个每日维护任务就可以退役，我们只需要等价的监控告警——这也是需要供应商确认的核心。
